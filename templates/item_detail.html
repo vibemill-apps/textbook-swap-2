@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="detail-layout">
+    <div class="image-col">
+        {% if item.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+        {% else %}
+            <div style="border:1px solid #ccc;background:#fafafa;display:flex;align-items:center;justify-content:center;min-height:280px;font-size:3rem;color:#aaa;">📖 No photo</div>
+        {% endif %}
+    </div>
+    <div class="info-col">
+        <h2>{{ item.title }}</h2>
+        {% if item.author %}
+            <div class="field"><strong>Author:</strong> {{ item.author }}</div>
+        {% endif %}
+        {% if item.isbn %}
+            <div class="field"><strong>ISBN:</strong> {{ item.isbn }}</div>
+        {% endif %}
+        {% if item.course_code %}
+            <div class="field"><strong>Course:</strong> {{ item.course_code }}</div>
+        {% endif %}
+        <div class="field"><strong>Condition:</strong> {{ item.condition }}</div>
+        <div class="field"><strong>Category:</strong> {{ item.category_name }}</div>
+        <div class="price-lg">${{ "%.2f"|format(item.price) }}</div>
+        <div class="field"><strong>Seller:</strong> {{ item.seller_name }} {% if item.seller_campus %}· {{ item.seller_campus }}{% endif %}</div>
+        <div class="field"><strong>Status:</strong> {{ item.status }}</div>
+        {% if item.description %}
+            <div class="field" style="margin-top:0.75rem;">{{ item.description }}</div>
+        {% endif %}
+
+        <div class="interest-area">
+            <p><span class="tag">{{ interest_count }} interested</span></p>
+            {% if session.user_id %}
+                {% if item.seller_id == session.user_id %}
+                    {% if item.status == 'available' %}
+                        <form method="POST" action="{{ url_for('mark_sold', item_id=item.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-primary">Mark as Rented/Sold</button>
+                        </form>
+                    {% else %}
+                        <span style="color:#555;">This item is {{ item.status }}.</span>
+                    {% endif %}
+                {% else %}
+                    {% if item.status == 'available' %}
+                        {% if user_interested %}
+                            <p style="color:#555;">✅ You've expressed interest.</p>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('express_interest', item_id=item.id) }}">
+                                <label>Message to seller (optional):<br>
+                                    <textarea name="message" rows="2" placeholder="I'm in CS201 too! Can I pick it up tomorrow?"></textarea>
+                                </label><br>
+                                <button type="submit" class="btn-primary">I'm Interested</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <p>This item is no longer available.</p>
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                <p><a href="{{ url_for('login') }}">Log in</a> to express interest or manage your listings.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<p><a href="{{ url_for('index') }}">← Back to browse</a></p>
+{% endblock %}
