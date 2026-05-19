@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextSwap - {% block title %}Peer Textbook Rental{% endblock %}</title>
+    <style>
+        /* --- utility-classes craigslist --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #f4f4f0;
+            color: #222;
+            line-height: 1.5;
+            padding: 0 1rem;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        /* header */
+        .topbar {
+            background: #fff8e7;
+            border-bottom: 3px solid #ccb;
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 -1rem;
+            padding-left: calc(1rem + max(0px, calc((100% - 1100px)/2)));
+            padding-right: calc(1rem + max(0px, calc((100% - 1100px)/2)));
+        }
+        .topbar h1 { font-size: 1.4rem; }
+        .topbar h1 a { color: #222; text-decoration: none; }
+        .topbar h1 a:hover { text-decoration: underline; }
+        .topbar nav a { margin-left: 1rem; color: #443; font-size: 0.95rem; }
+        .flash { background: #eef; border-left: 4px solid #667; padding: 0.5rem 1rem; margin: 1rem 0; }
+        .flash.error { border-color: #c44; }
+        /* cards grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 0.5rem 0.75rem 0.75rem;
+            transition: box-shadow 0.1s;
+        }
+        .card:hover { box-shadow: 3px 3px 0 rgba(0,0,0,0.1); }
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: #eee;
+            margin-bottom: 0.5rem;
+        }
+        .card h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+        .card .meta { font-size: 0.85rem; color: #555; }
+        .card .price { font-weight: bold; font-size: 1.1rem; margin: 0.3rem 0; }
+        .card .cond { text-transform: uppercase; font-size: 0.75rem; background: #e8e4dc; padding: 0.15rem 0.4rem; display: inline-block; }
+        .btn, button, .btn-outline {
+            background: #ddd8ce;
+            border: 1px solid #222;
+            padding: 0.3rem 0.8rem;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            color: #222;
+            display: inline-block;
+        }
+        .btn:hover, button:hover { background: #cbc6ba; }
+        .btn-primary { background: #524d40; color: #f4f4f0; border-color: #333; }
+        .btn-primary:hover { background: #3f3b30; }
+        .btn-small { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+        .tag { background: #ddd; padding: 0.15rem 0.5rem; font-size: 0.75rem; margin-right: 0.25rem; }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin: 1.25rem 0;
+            padding: 0.75rem;
+            background: #ece8e0;
+            border: 1px solid #ccc;
+        }
+        .filter-bar input, .filter-bar select { padding: 0.25rem 0.4rem; font-family: inherit; border: 1px solid #aaa; background: #fff; }
+        .detail-layout { display: flex; flex-wrap: wrap; gap: 2rem; margin: 2rem 0; }
+        .detail-layout .image-col { flex: 1; min-width: 280px; }
+        .detail-layout .image-col img { width: 100%; max-height: 400px; object-fit: contain; background: #fff; border: 1px solid #ccc; }
+        .detail-layout .info-col { flex: 1; min-width: 250px; }
+        .info-col h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+        .info-col .price-lg { font-size: 1.8rem; font-weight: bold; margin: 0.5rem 0; }
+        .info-col .field { margin: 0.4rem 0; }
+        .interest-area { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #ccc; }
+        .interest-area textarea { width: 100%; max-width: 350px; padding: 0.3rem; font-family: inherit; }
+        footer { margin-top: 3rem; padding: 1rem 0; border-top: 1px solid #ccc; text-align: center; font-size: 0.85rem; color: #666; }
+        .flash-messages { list-style: none; }
+        .flash-messages li { background: #dfd; border-left: 4px solid #494; padding: 0.4rem 0.75rem; margin: 0.5rem 0; }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <h1><a href="{{ url_for('index') }}">TextSwap</a></h1>
+    <nav>
+        <a href="{{ url_for('index') }}">Browse</a>
+        <a href="{{ url_for('post_item') }}">Post</a>
+        {% if session.user_id %}
+            <span>{{ session.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </nav>
+</div>
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash-messages">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+<footer>
+    TextSwap — peer-to-peer textbook rental for college communities.
+</footer>
+</body>
+</html>
