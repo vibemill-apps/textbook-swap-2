@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Browse Textbooks{% endblock %}
+{% block content %}
+<h2 style="margin-top:0.75rem;">Available Textbooks</h2>
+
+<form method="GET" action="{{ url_for('index') }}" class="filter-bar">
+    <input type="text" name="search" placeholder="Search title, author, ISBN, course..." value="{{ current_search }}" style="flex:1;min-width:180px;">
+    <select name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.name }}" {% if current_category == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+{% if items %}
+<div class="grid">
+    {% for item in items %}
+    <div class="card">
+        <a href="{{ url_for('item_detail', item_id=item.id) }}">
+            {% if item.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+            {% else %}
+                <img src="" alt="No image" style="display:flex;align-items:center;justify-content:center;color:#999;font-size:2rem;line-height:160px;">📖
+            {% endif %}
+        </a>
+        <h3><a href="{{ url_for('item_detail', item_id=item.id) }}" style="color:inherit;text-decoration:none;">{{ item.title }}</a></h3>
+        <div class="meta">
+            {% if item.author %} {{ item.author }}{% endif %}
+            {% if item.course_code %} · {{ item.course_code }}{% endif %}
+        </div>
+        <div class="price">${{ "%.2f"|format(item.price) }}</div>
+        <div>
+            <span class="cond">{{ item.condition }}</span>
+            <span class="tag">{{ item.category_name }}</span>
+        </div>
+        <div class="meta" style="margin-top:0.3rem;">by {{ item.seller_name }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p style="margin:2rem 0;">No textbooks found. <a href="{{ url_for('post_item') }}">Post one!</a></p>
+{% endif %}
+{% endblock %}
